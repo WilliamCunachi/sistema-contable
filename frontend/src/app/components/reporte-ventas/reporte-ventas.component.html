@@ -1,0 +1,375 @@
+<link
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  rel="stylesheet"
+/>
+
+
+<div class="flex flex-1">
+  
+  <main class="flex-1 p-8 bg-gray-200">
+    <!-- Header Section -->
+
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800">Reportes y Análisis</h2>
+        <p class="text-gray-600">Análisis financiero y reportes detallados del negocio</p>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+      <!-- Filtro por categoría -->
+
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">Filtros de Reporte</h3>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Reporte</label>
+          <select
+            class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            [(ngModel)]="filtro.tipo"
+          >
+            <option value="ventas">Ventas</option>
+            <option value="compras">Compras</option>
+            <option value="inventario">Inventario</option>
+            <option value="ganancias">Ganancias</option>
+          </select>
+        </div>
+
+        <!-- Rango -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Período</label>
+          <select
+            class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            [(ngModel)]="filtro.rango"
+          >
+            <option value="7dias">Últimos 7 días</option>
+            <option value="personalizado">Personalizado</option>
+          </select>
+        </div>
+        <!-- Fechas personalizadas -->
+
+        <div class="flex space-x-3 mt-4" *ngIf="filtro.rango === 'personalizado'">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha Inicio</label>
+            <input
+              type="date"
+              class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              [(ngModel)]="filtro.fecha_inicio"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha fin</label>
+            <input
+              type="date"
+              class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              [(ngModel)]="filtro.fecha_fin"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div class="flex space-x-3 mt-4">
+        <button
+          (click)="generarReporte()"
+          class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          <i class="fas fa-chart-bar mr-2"></i>Generar Reporte
+        </button>
+
+        <button
+          (click)="exportarPDF()"
+          class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors"
+        >
+          <i class="fas fa-download mr-2"></i>Exportar PDF
+        </button>
+      </div>
+    </div>
+    <!-- Resultado del reporte -->
+    <div
+      *ngIf="filtro.tipo === 'ventas' && reporte"
+      class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 fade-in"
+    >
+      <!-- Ingresos Totales -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Ingresos Totales</p>
+            <p class="text-2xl font-bold text-green-600 mt-1">
+              ${{ reporte.ingresos_totales | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-green-100 p-4 rounded-full">
+            <i class="fas fa-dollar-sign text-green-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Costos Operativos -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Costos Operativos</p>
+            <p class="text-2xl font-bold text-red-600 mt-2">
+              ${{ reporte.costo_total | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-red-100 p-3 rounded-full">
+            <i class="fas fa-receipt text-red-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ganancia Neta -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Ganancia Neta</p>
+            <p class="text-2xl font-bold text-blue-600 mt-2">
+              ${{ reporte.ganancia_neta | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-full">
+            <i class="fas fa-chart-line text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Margen de ganancia -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Margen de ganancia</p>
+            <p class="text-3xl font-bold text-purple-600 mt-2">
+              {{ reporte.margen_ganancia | number : '1.1-1' }}%
+            </p>
+          </div>
+          <div class="bg-purple-100 p-3 rounded-full">
+            <i class="fas fa-percentage text-purple-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      *ngIf="filtro.tipo === 'compras' && reporte"
+      class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 fade-in"
+    >
+      <!-- Total Compras -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Total en Compras</p>
+            <p class="text-2xl font-bold text-green-600 mt-1">
+              ${{ reporte.total_compras | number : '1.2-2' }}
+            </p>
+          </div>
+
+          <div class="bg-green-100 p-4 rounded-full">
+            <i class="fas fa-dollar-sign text-green-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Número de compras -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Número de Compras</p>
+            <p class="text-2xl font-bold text-red-600 mt-1">
+              {{ reporte.numero_compras }}
+            </p>
+          </div>
+          <div class="bg-red-100 p-4 rounded-full">
+            <i class="fas fa-shopping-cart text-red-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total productos comprados -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Productos Comprados</p>
+            <p class="text-2xl font-bold text-blue-600 mt-1">
+              {{ reporte.productos_comprados }}
+            </p>
+          </div>
+          <div class="bg-blue-100 p-4 rounded-full">
+            <i class="fas fa-boxes text-blue-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Costo promedio por compra -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Costo Promedio / Compra</p>
+            <p class="text-2xl font-bold text-purple-600 mt-1">
+              ${{ reporte.costo_promedio_compra | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-purple-100 p-4 rounded-full">
+            <i class="fas fa-chart-line text-purple-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      *ngIf="filtro.tipo === 'inventario'"
+      class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 fade-in"
+    >
+      <!-- Total Productos -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Total de productos</p>
+            <p class="text-2xl font-bold text-green-600 mt-1">
+              {{ reporte.total_productos }}
+            </p>
+          </div>
+          <div class="bg-green-100 p-4 rounded-full">
+            <i class="fas fa-boxes text-green-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+      <!-- Sin Stock -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Sin Stock</p>
+            <p class="text-2xl font-bold text-red-600 mt-1">
+              {{ reporte.sin_stock }}
+            </p>
+          </div>
+          <div class="bg-red-100 p-4 rounded-full">
+            <i class="fas fa-minus-circle text-red-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bajo Stock -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Bajo Stock</p>
+            <p class="text-2xl font-bold text-blue-600 mt-1">
+              {{ reporte.stock_bajo }}
+            </p>
+          </div>
+          <div class="bg-blue-100 p-4 rounded-full">
+            <i class="fas fa-exclamation-triangle text-blue-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+      <!--Valor Total Costo -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Valor Total Costo</p>
+            <p class="text-2xl font-bold text-purple-600 mt-1">
+              ${{ reporte.valor_total_costo | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-purple-100 p-4 rounded-full">
+            <i class="fas fa-dollar text-purple-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!--Valor Total Venta -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Valor Total Venta</p>
+            <p class="text-2xl font-bold text-yellow-600 mt-1">
+              ${{ reporte.valor_total_venta | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-yellow-100 p-4 rounded-full">
+            <i class="fas fa-dollar text-yellow-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+      <!--Margen Total -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm">Margen Total</p>
+            <p class="text-2xl font-bold text-green-600 mt-1">
+              ${{ reporte.margen_total | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-green-100 p-4 rounded-full">
+            <i class="fas fa-dollar text-green-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      *ngIf="filtro.tipo === 'ganancias' && reporte"
+      class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 fade-in"
+    >
+      <!-- Ingresos Totales -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Ingresos Totales</p>
+            <p class="text-2xl font-bold text-green-600 mt-1">
+              ${{ reporte.ingresos_totales | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-green-100 p-4 rounded-full">
+            <i class="fas fa-dollar-sign text-green-600 text-2xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Costos Operativos -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Costos Operativos</p>
+            <p class="text-2xl font-bold text-red-600 mt-2">
+              ${{ reporte.costo_total | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-red-100 p-3 rounded-full">
+            <i class="fas fa-receipt text-red-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ganancia Neta -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Ganancia Neta</p>
+            <p class="text-2xl font-bold text-blue-600 mt-2">
+              ${{ reporte.ganancia_neta | number : '1.2-2' }}
+            </p>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-full">
+            <i class="fas fa-chart-line text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Margen de ganancia -->
+      <div class="bg-white shadow-lg p-5 rounded-xl text-center border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Margen de ganancia</p>
+            <p class="text-3xl font-bold text-purple-600 mt-2">
+              {{ reporte.margen_ganancia | number : '1.1-1' }}%
+            </p>
+          </div>
+          <div class="bg-purple-100 p-3 rounded-full">
+            <i class="fas fa-percentage text-purple-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

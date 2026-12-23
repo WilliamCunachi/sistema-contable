@@ -1,0 +1,142 @@
+<link
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  rel="stylesheet"
+/>
+
+<div class="flex flex-1">
+  <!-- Main Content -->
+  <main class="fflex-1 p-8 bg-gray-200">
+    <!-- Header Section -->
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800">📦 Gestión de Proveedores</h2>
+        <p class="text-gray-600">Administra tus proveedores y contactos</p>
+      </div>
+      <div class="flex flex-col items-start gap-3 mt-4">
+        <button
+          (click)="abrirModalCrear()"
+          class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 shadow-md hover:shadow-lg transition flex items-center gap-2 w-full"
+        >
+          <i class="fas fa-plus"></i> Agregar Proveedor
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 fade-in">
+      <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Total Proveedores</p>
+            <p class="text-2xl font-bold text-gray-900">{{ proveedores.length }}</p>
+
+            <p class="text-green-500 text-sm mt-1"><i class="fas fa-arrow-up"></i> +3.2%</p>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-full">
+            <i class="fas fa-truck text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <!-- Filtro por nombre -->
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Buscar </label>
+          <input
+            type="text"
+            placeholder="Ejemplo: SuperMaxi"
+            [(ngModel)]="filtrarNombre"
+            (input)="filtrarProveedores()"
+            class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div>
+          <button
+            (click)="filtrarProveedores()"
+            class="w-full bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition"
+          >
+            <i class="fas fa-search mr-2"></i>Buscar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA DE PRODUCTOS -->
+    <h3 class="text-2xl font-semibold mb-6 text-gray-800 border-b pb-2">📋 Lista de Proveedores</h3>
+
+    <!-- Grid de Proveedores -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 fade-in">
+      <div
+        *ngFor="let proveedor of proveedoresFiltrados"
+        class="supplier-card bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300"
+      >
+        <!-- Encabezado -->
+        <div class="flex items-center justify-between mb-4">
+          <div class="bg-blue-100 p-3 rounded-full">
+            <i class="fas fa-building text-blue-600 text-xl"></i>
+          </div>
+          <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full"> Activo </span>
+        </div>
+
+        <!-- Datos del proveedor -->
+        <h3 class="font-semibold text-gray-800 mb-1">
+          {{ proveedor.nombre }}
+        </h3>
+        <p class="text-gray-600 text-sm mb-3">{{ proveedor.correo }}</p>
+
+        <div class="space-y-2 mb-4 text-sm">
+          <div class="flex justify-between">
+            <span class="text-gray-500">Teléfono:</span>
+            <span class="font-medium">{{ proveedor.telefono }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">Dirección:</span>
+            <span class="font-medium text-blue-600">
+              {{ proveedor.direccion }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="flex space-x-2">
+          <button
+            (click)="abrirModalEditar(proveedor)"
+            class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <i class="fas fa-edit mr-1"></i> Editar
+          </button>
+          <button
+            (click)="eliminarProveedor(proveedor.id_proveedor!)"
+            class="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 transition-colors"
+          >
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<!-- 🔹 MODAL NUEVO/EDITAR PROVEEDOR -->
+<div
+  *ngIf="mostrarModal"
+  class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm z-50 animate-fade-in"
+>
+  <div class="relative bg-white p-6 rounded-2xl shadow-lg w-[90%] md:w-[500px]">
+    <button
+      (click)="cerrarModal()"
+      class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition"
+      title="Cerrar"
+    >
+      <i class="fas fa-times text-lg"></i>
+    </button>
+
+    <app-proveedor-form
+      [proveedorEditar]="proveedorEditar"
+      (cerrar)="cerrarModal()"
+    ></app-proveedor-form>
+  </div>
+</div>

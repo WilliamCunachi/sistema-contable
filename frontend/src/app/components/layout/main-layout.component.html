@@ -1,0 +1,166 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- ENCABEZADO PRINCIPAL -->
+  <header
+    class="fixed top-0 left-0 right-0 z-40 h-16 bg-gradient-to-r from-blue-900 to-indigo-700 text-white shadow-lg"
+  >
+    <div class="flex h-full items-center justify-between px-4">
+      <div class="flex items-center gap-3">
+        <!-- BOTÓN MÓVIL -->
+        <button
+          type="button"
+          (click)="alternarMenu()"
+          class="rounded-lg p-2 hover:bg-white/20 md:hidden"
+          aria-label="Abrir o cerrar menú"
+        >
+          <i [class]="menuAbierto ? 'fas fa-times text-xl' : 'fas fa-bars text-xl'"></i>
+        </button>
+
+        <i class="fas fa-calculator text-2xl"></i>
+
+        <h1 class="text-lg font-bold sm:text-xl">WTC - FactuFácil</h1>
+      </div>
+
+      <!-- INFORMACIÓN DEL USUARIO -->
+      <div class="flex items-center gap-3">
+        <div class="hidden text-right sm:block">
+          <p class="text-sm font-semibold">Bienvenido, {{ usuarioActual?.nombre || 'Usuario' }}</p>
+
+          <p class="text-xs text-blue-100">
+            {{ usuarioActual?.rol || 'Usuario' }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarSesion()"
+          class="rounded-lg bg-white/20 px-3 py-2 transition hover:bg-red-500"
+        >
+          <i class="fas fa-sign-out-alt"></i>
+          <span class="ml-2 hidden text-sm sm:inline">Salir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FONDO OSCURO PARA EL MENÚ MÓVIL -->
+  <div
+    *ngIf="menuAbierto"
+    (click)="cerrarMenu()"
+    class="fixed inset-0 z-40 bg-black/50 md:hidden"
+  ></div>
+
+  <!-- SIDEBAR ÚNICO -->
+  <aside
+    [ngClass]="menuAbierto ? 'translate-x-0' : '-translate-x-full'"
+    class="fixed bottom-0 left-0 top-16 z-50 w-64 transform overflow-y-auto bg-white shadow-xl transition-transform duration-300 md:translate-x-0"
+  >
+    <div class="p-4">
+      <p class="mb-4 px-3 text-xs font-bold uppercase tracking-wider text-gray-400">
+        Menú principal
+      </p>
+
+      <nav class="space-y-2">
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-tachometer-alt mr-3 w-5"></i>
+          Inicio
+        </a>
+        <a
+          *ngIf="tieneRol('admin', 'inventario')"
+          routerLink="/categoria"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-boxes mr-3 w-5"></i>
+          Categorías
+        </a>
+        <a
+          *ngIf="tieneRol('admin', 'cajero', 'inventario')"
+          routerLink="/productos"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-boxes mr-3 w-5"></i>
+          Productos
+        </a>
+
+        <a
+          *ngIf="tieneRol('admin', 'inventario')"
+          routerLink="/compras"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-shopping-cart mr-3 w-5"></i>
+          Compras
+        </a>
+
+        <a
+          *ngIf="tieneRol('admin', 'cajero')"
+          routerLink="/ventas"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-cash-register mr-3 w-5"></i>
+          Ventas
+        </a>
+
+        <a
+          *ngIf="tieneRol('admin', 'cajero')"
+          routerLink="/clientes"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-users mr-3 w-5"></i>
+          Clientes
+        </a>
+
+        <a
+          *ngIf="tieneRol('admin', 'inventario')"
+          routerLink="/proveedores"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-truck mr-3 w-5"></i>
+          Proveedores
+        </a>
+
+        <a
+          *ngIf="usuarioActual?.rol === 'admin'"
+          routerLink="/usuarios"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-user-cog mr-3 w-5"></i>
+          Usuarios
+        </a>
+
+        <a
+          *ngIf="tieneRol('admin', 'cajero')"
+          routerLink="/reportes"
+          routerLinkActive="bg-blue-100 text-blue-700"
+          (click)="cerrarMenu()"
+          class="flex items-center rounded-lg p-3 text-gray-700 transition hover:bg-gray-100"
+        >
+          <i class="fas fa-chart-line mr-3 w-5"></i>
+          Reportes
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO DE CADA MÓDULO -->
+  <main class="min-h-screen pt-16 md:ml-64">
+    <router-outlet></router-outlet>
+  </main>
+</div>

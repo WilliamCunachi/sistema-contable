@@ -1,0 +1,195 @@
+<link
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  rel="stylesheet"
+/>
+<div class="flex flex-1">
+    <main class="flex-1 p-8 bg-gray-200">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800">Gestión de Ventas</h2>
+        <p class="text-gray-600">Administra tus compras y proveedores</p>
+      </div>
+      <div class="flex flex-col items-start gap-3 mt-4">
+        <button
+          (click)="abrirModalCrear()"
+          class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 shadow-md hover:shadow-lg transition flex items-center gap-2 w-full"
+        >
+          <i class="fas fa-plus"></i> Agregar Venta
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="metric-card bg-white p-6 rounded-xl shadow-md mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Total Ventas</p>
+            <p class="text-2xl font-bold text-gray-900"> {{ totalVentas | currency:'USD' }}</p>
+            <p class="text-blue-500 text-sm mt-1">Este mes</p>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-full">
+            <i class="fas fa-shopping-cart text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card bg-white p-6 rounded-xl shadow-md mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Clientes</p>
+            <p class="text-2xl font-bold text-gray-800">{{ clientes.length }}</p>
+            <p class="text-green-500 text-sm mt-1">Activos</p>
+          </div>
+          <div class="bg-green-100 p-3 rounded-full">
+            <i class="fas fa-truck text-green-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card bg-white p-6 rounded-xl shadow-md mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Órdenes</p>
+            <p class="text-2xl font-bold text-gray-800">{{ ventas.length }}</p>
+            <p class="text-orange-500 text-sm mt-1">Pendientes</p>
+          </div>
+          <div class="bg-orange-100 p-3 rounded-full">
+            <i class="fas fa-clipboard-list text-orange-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <!-- Filtros -->
+    <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <!-- Filtro por categoría -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Clientes</label>
+          <select
+            [(ngModel)]="filtroCliente"
+            (change)="filtrarVentas()"
+            class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="Todas">Todas las ventas</option>
+            <option *ngFor="let cli of clientes" [value]="cli.nombre">
+              {{ cli.nombre }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Filtro fecha inicio -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Desde</label>
+          <input
+            type="date"
+            [(ngModel)]="filtroFechaInicio"
+            (change)="filtrarVentas()"
+            class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <!-- Filtro fecha fin -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Hasta</label>
+          <input
+            type="date"
+            [(ngModel)]="filtroFechaFin"
+            (change)="filtrarVentas()"
+            class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <!-- Filtro por nombre -->
+
+        <div class="p-2 flex items-center justify-center gap-3">
+          <button
+            (click)="resetFiltros()"
+            class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition flex items-center gap-2"
+          >
+            <i class="fas fa-paint-brush"></i> Limpiar
+          </button>
+
+          <button
+            (click)="filtrarVentas()"
+            class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition flex items-center gap-2"
+          >
+            <i class="fas fa-search"></i> Filtrar
+          </button>
+        </div>
+      </div>
+    </div>
+<div class="bg-white p-4 rounded-xl shadow-md mt-4">
+      <h2 class="text-xl font-bold mb-3">📊 Gráfico de Ventas</h2>
+
+      <canvas id="salesChart" height="100"></canvas>
+    </div>
+    <!-- TABLA DE PRODUCTOS -->
+    <h3 class="text-2xl font-semibold mb-6 text-gray-800 border-b pb-2">📋 Últimas Ventas</h3>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full bg-white shadow-lg rounded-lg overflow-hidden">
+        <thead class="bg-gray-100 text-gray-700 uppercase text-sm font-semibold">
+          <tr>
+            <th class="px-6 py-3 text-left">ID</th>
+            <th class="px-6 py-3 text-left">Cliente</th>
+            <th class="px-6 py-3 text-left">Fecha</th>
+            <th class="px-6 py-3 text-left">Total</th>
+            <th class="p-2 text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <tr
+            *ngFor="let v of ventasFiltrados"
+            class="hover:bg-gray-50 transition-all duration-200"
+          >
+            <td class="border p-2 text-center">{{ v.id_venta }}</td>
+            <td class="border p-2">{{ v.cliente_nombre || 'Desconocido' }}</td>
+            <td class="border p-2">{{ v.fecha_venta | date : 'short' }}</td>
+            <td class="border p-2 text-right">{{ v.total | currency : 'USD' }}</td>
+            <td class="p-2 text-center">
+              <button
+                (click)="abrirModalEditar(v.id_venta!)"
+                class="text-yellow-600 hover:text-yellow-900 mr-3"
+              >
+                <i class="fas fa-edit"></i>
+              </button>
+               <button  (click)="imprimirFactura(v)"class="text-purple-600 hover:text-purple-900 " >
+                    <i class="fas fa-print"></i>
+              </button>
+              <button (click)="eliminarVenta(v.id_venta!)" class="text-red-600 hover:text-red-900">
+                <i class="fas fa-trash"></i>
+              </button>
+             
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<div
+  *ngIf="mostrarModal"
+  class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm z-50 animate-fade-in"
+>
+  <div class="relative bg-white p-6 rounded-2xl shadow-lg w-[90%] md:w-[500px]">
+    <button
+      (click)="cerrarModal()"
+      class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition"
+      title="Cerrar"
+    >
+      <i class="fas fa-times text-lg"></i>
+    </button>
+
+    <app-venta-form
+      [modoEdicion]="modoEdicion"
+      [ventaEditar]="ventaEditar"
+      (cerrar)="cerrarModal()"
+      (actualizado)="cargarVentas()"
+      (compraGuardada)="cargarVentas()"
+    ></app-venta-form>
+  </div>
+</div>

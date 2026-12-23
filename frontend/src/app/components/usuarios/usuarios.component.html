@@ -1,0 +1,238 @@
+
+<link
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  rel="stylesheet"
+/>
+
+<main class="flex-1 p-8 bg-gray-200">
+
+  <!-- ENCABEZADO -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">
+        Administración de usuarios
+      </h1>
+      <p class="mt-1 text-sm text-gray-500">
+        Gestiona las cuentas y los permisos del sistema.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="abrirNuevoUsuario()"
+      class="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white shadow hover:bg-blue-700">
+      + Nuevo usuario
+    </button>
+  </div>
+
+  <!-- MENSAJES -->
+  <div *ngIf="mensaje"
+       class="mb-4 rounded-lg bg-green-100 p-3 text-green-800">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error"
+       class="mb-4 rounded-lg bg-red-100 p-3 text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- TABLA -->
+  <div class="overflow-x-auto rounded-xl bg-white shadow">
+
+    <div *ngIf="cargando" class="p-8 text-center text-gray-500">
+      Cargando usuarios...
+    </div>
+
+    <table *ngIf="!cargando"
+           class="w-full text-left text-sm text-gray-600">
+
+      <thead class="bg-gray-50 text-xs uppercase text-gray-700">
+        <tr>
+          <th class="px-6 py-4">ID</th>
+          <th class="px-6 py-4">Nombre</th>
+          <th class="px-6 py-4">Correo</th>
+          <th class="px-6 py-4">Rol</th>
+          <th class="px-6 py-4">Estado</th>
+          <th class="px-6 py-4 text-center">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let usuario of usuarios"
+            class="border-b hover:bg-gray-50">
+
+          <td class="px-6 py-4">{{ usuario.id_usuario }}</td>
+
+          <td class="px-6 py-4 font-medium text-gray-900">
+            {{ usuario.nombre }}
+          </td>
+
+          <td class="px-6 py-4">{{ usuario.correo }}</td>
+
+          <td class="px-6 py-4">
+            <span class="rounded-full bg-blue-100 px-3 py-1 text-blue-700">
+              {{ usuario.rol }}
+            </span>
+          </td>
+
+          <td class="px-6 py-4">
+            <span
+              *ngIf="estaActivo(usuario)"
+              class="rounded-full bg-green-100 px-3 py-1 text-green-700">
+              Activo
+            </span>
+
+            <span
+              *ngIf="!estaActivo(usuario)"
+              class="rounded-full bg-red-100 px-3 py-1 text-red-700">
+              Inactivo
+            </span>
+          </td>
+
+          <td class="px-6 py-4">
+            <div class="flex flex-wrap justify-center gap-2">
+
+              <button
+                type="button"
+                (click)="editarUsuario(usuario)"
+                class="rounded bg-blue-100 px-3 py-2 text-blue-700 hover:bg-blue-200">
+                Editar
+              </button>
+
+              <button
+                type="button"
+                (click)="cambiarEstado(usuario)"
+                class="rounded bg-yellow-100 px-3 py-2 text-yellow-700 hover:bg-yellow-200">
+                {{ estaActivo(usuario) ? 'Desactivar' : 'Activar' }}              </button>
+
+              <button
+                type="button"
+                (click)="restablecerContrasena(usuario)"
+                class="rounded bg-gray-100 px-3 py-2 text-gray-700 hover:bg-gray-200">
+                Contraseña
+              </button>
+
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="usuarios.length === 0">
+          <td colspan="6" class="p-8 text-center text-gray-500">
+            No existen usuarios registrados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- VENTANA PARA CREAR Y EDITAR -->
+  <div *ngIf="mostrarFormulario"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
+    <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
+
+      <div class="mb-5 flex items-center justify-between">
+        <h2 class="text-xl font-bold text-gray-800">
+          {{ usuarioEditando ? 'Editar usuario' : 'Registrar nuevo usuario' }}
+        </h2>
+
+        <button
+          type="button"
+          (click)="cerrarFormulario()"
+          class="text-2xl text-gray-400 hover:text-gray-700">
+          &times;
+        </button>
+      </div>
+
+      <form (ngSubmit)="guardarUsuario()" #formUsuario="ngForm">
+
+        <div class="mb-4">
+          <label class="mb-2 block font-medium text-gray-700">
+            Nombre completo
+          </label>
+
+          <input
+            type="text"
+            name="nombre"
+            [(ngModel)]="formulario.nombre"
+            required
+            class="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-blue-500"
+            placeholder="Ingrese el nombre">
+        </div>
+
+        <div class="mb-4">
+          <label class="mb-2 block font-medium text-gray-700">
+            Correo electrónico
+          </label>
+
+          <input
+            type="email"
+            name="correo"
+            [(ngModel)]="formulario.correo"
+            required
+            email
+            class="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-blue-500"
+            placeholder="correo@ejemplo.com">
+        </div>
+
+        <div class="mb-4" *ngIf="!usuarioEditando">
+          <label class="mb-2 block font-medium text-gray-700">
+            Contraseña
+          </label>
+
+          <input
+            type="password"
+            name="contrasena"
+            [(ngModel)]="formulario.contrasena"
+            required
+            minlength="8"
+            class="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-blue-500"
+            placeholder="Mínimo 8 caracteres">
+        </div>
+
+        <div class="mb-6">
+          <label class="mb-2 block font-medium text-gray-700">
+            Rol del usuario
+          </label>
+
+          <select
+            name="rol"
+            [(ngModel)]="formulario.rol"
+            required
+            class="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-blue-500">
+
+            <option value="admin">Administrador</option>
+            <option value="cajero">Cajero</option>
+            <option value="inventario">Inventario</option>
+
+          </select>
+        </div>
+
+        <div *ngIf="error"
+             class="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+          {{ error }}
+        </div>
+
+        <div class="flex justify-end gap-3">
+
+          <button
+            type="button"
+            (click)="cerrarFormulario()"
+            class="rounded-lg border border-gray-300 px-5 py-2 text-gray-700 hover:bg-gray-100">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando || formUsuario.invalid"
+            class="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+            {{ guardando ? 'Guardando...' : 'Guardar usuario' }}
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</main>

@@ -1,0 +1,156 @@
+<link
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  rel="stylesheet"
+/>
+  <!-- Main Content -->
+<div class="min-h-full bg-gray-200 p-4 sm:p-6 lg:p-8">
+    <!-- Header -->
+    <div class="mb-8 fade-in">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">Panel de Control</h2>
+      <p class="text-gray-600">Visión general del sistema contable e inventario</p>
+    </div>
+
+    <!-- Metrics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="metric-card bg-white p-6 rounded-xl shadow-md mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Total Ventas</p>
+            <p class="text-2xl font-bold text-gray-900">{{ totalVentas | currency : 'USD' }}</p>
+            <p class="text-green-500 text-sm mt-1"><i class="fas fa-arrow-up"></i> +12.5%</p>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-full">
+            <i class="fas fa-dollar-sign text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card bg-white p-6 rounded-xl shadow-md mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Productos</p>
+            <p class="text-2xl font-bold text-gray-900">{{ productos.length }}</p>
+            <p class="text-blue-500 text-sm mt-1">
+  <i class="fas fa-info-circle"></i>
+  {{ totalStockBajo }} productos con stock bajo
+</p>
+          </div>
+          <div class="bg-green-100 p-3 rounded-full">
+            <i class="fas fa-boxes text-green-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card bg-white p-6 rounded-xl shadow-md mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Clientes</p>
+            <p class="text-2xl font-bold text-gray-800">{{ clientes.length }}</p>
+            <p class="text-green-500 text-sm mt-1"><i class="fas fa-arrow-up"></i> +8.2%</p>
+          </div>
+          <div class="bg-purple-100 p-3 rounded-full">
+            <i class="fas fa-users text-purple-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card bg-white p-6 rounded-xl shadow-md mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Proveedores</p>
+            <p class="text-2xl font-bold text-gray-900">{{ proveedores.length }}</p>
+            <p class="text-yellow-500 text-sm mt-1">
+              <i class="fas fa-exclamation-triangle"></i> 3 activos
+            </p>
+          </div>
+          <div class="bg-orange-100 p-3 rounded-full">
+            <i class="fas fa-truck text-orange-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <!-- Sales Chart -->
+      <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-semibold mb-4">Ventas Mensuales</h2>
+        <div id="salesChart" class="w-full h-[400px]"></div>
+      </div>
+
+      <!-- Recent Activities -->
+      <div class="bg-white p-6 rounded-xl shadow-md">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Últimas Ventas</h3>
+
+        <div class="space-y-3" *ngIf="ultimasVentas.length > 0; else sinVentas">
+          <div
+            *ngFor="let v of ultimasVentas"
+            class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+          >
+            <div class="flex items-center">
+              <div class="bg-green-100 p-2 rounded-full mr-3">
+                <i class="fas fa-receipt text-green-600"></i>
+              </div>
+              <div>
+                <p class="font-medium text-gray-800">Venta #{{ v.id_venta }}</p>
+                <p class="text-sm text-gray-500">Cliente: {{ v.cliente }}</p>
+              </div>
+            </div>
+
+            <span class="text-green-600 font-semibold">
+              {{ v.total | currency : 'USD' }}
+            </span>
+          </div>
+        </div>
+
+        <ng-template #sinVentas>
+          <p class="text-gray-500">No hay ventas registradas todavía.</p>
+        </ng-template>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Low Stock Alert -->
+      
+<div class="bg-white p-6 rounded-xl shadow-md">
+  <h3 class="text-lg font-semibold text-gray-800 mb-4">
+    Alertas de Inventario
+  </h3>
+
+  <!-- Productos sin stock -->
+  <div *ngFor="let p of productosSinStock"
+       class="flex items-center justify-between p-3 mb-3 bg-red-50 rounded-lg border-l-4 border-red-500">
+
+    <div>
+      <p class="font-medium text-gray-800">{{ p.nombre }}</p>
+      <p class="text-sm text-red-600">Sin existencias</p>
+    </div>
+
+    <span class="text-red-600 font-bold">0 unidades</span>
+  </div>
+
+  <!-- Productos con stock bajo -->
+  <div *ngFor="let p of productosStockBajo"
+       class="flex items-center justify-between p-3 mb-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+
+    <div>
+      <p class="font-medium text-gray-800">{{ p.nombre }}</p>
+      <p class="text-sm text-gray-500">Stock bajo</p>
+    </div>
+
+    <span class="text-yellow-600 font-bold">
+      {{ p.stock }} unidades
+    </span>
+  </div>
+
+  <!-- Sin alertas -->
+  <div *ngIf="productosSinStock.length === 0 &&
+              productosStockBajo.length === 0"
+       class="p-4 bg-green-50 rounded-lg text-green-700">
+    <i class="fas fa-check-circle mr-2"></i>
+    Todos los productos tienen existencias suficientes.
+  </div>
+</div>
+
+  
+</div>
